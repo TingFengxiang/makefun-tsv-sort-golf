@@ -1,6 +1,38 @@
-import{readdirSync as L,readFileSync as S,writeFileSync as O,mkdirSync as K}from'fs'
-let n=L('/input')[0],rows=S('/input/'+n,'utf8').split('\n');rows.pop()
-let dig=(c:string)=>/\d/.test(c)
-let nat=(x:string,y:string)=>{let a=0,b=0;while(a<x.length&&b<y.length){if(dig(x[a])&&dig(y[b])){let p=a,q=b;while(a<x.length&&dig(x[a]))a++;while(b<y.length&&dig(y[b]))b++;let u=x.slice(p,a).replace(/^0+/,'')||'0',v=y.slice(q,b).replace(/^0+/,'')||'0';if(u.length!=v.length)return u.length-v.length;if(u!=v)return u<v?-1:1}else{if(x[a]!=y[b])return x[a]<y[b]?-1:1;a++;b++}}return x.length-a-(y.length-b)}
-rows.sort((x,y)=>nat(x.split('\t')[1]??'',y.split('\t')[1]??''))
-K('/output',{recursive:true});O('/output/'+n.replace(/\.in$/,'.out'),rows.join('\n')+'\n')
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+
+function normalizePart(part: string) {
+  return part.replace(/^0+/, '') || '0'
+}
+
+function prepareRow(line: string) {
+  const field = line.split('\t', 2)[1] ?? ''
+  const parts = field.match(/\d+|\D/g) ?? []
+  return { line, key: parts.map(normalizePart) }
+}
+
+function compareParts(left: string, right: string) {
+  if (left === right) return 0
+  if (left.length !== right.length && /^\d/.test(left) && /^\d/.test(right)) {
+    return left.length - right.length
+  }
+  return left < right ? -1 : 1
+}
+
+function compareKeys(left: string[], right: string[]) {
+  const shared = Math.min(left.length, right.length)
+  for (let index = 0; index < shared; index++) {
+    const order = compareParts(left[index], right[index])
+    if (order !== 0) return order
+  }
+  return left.length - right.length
+}
+
+const inputName = readdirSync('/input')[0]
+const outputName = inputName.replace(/\.in$/, '.out')
+const lines = readFileSync('/input/' + inputName, 'utf8').split('\n')
+const records = lines.slice(0, -1).map(prepareRow)
+records.sort((first, second) => compareKeys(first.key, second.key))
+
+mkdirSync('/output', { recursive: true })
+const result = records.map(record => record.line).join('\n') + '\n'
+writeFileSync('/output/' + outputName, result)
