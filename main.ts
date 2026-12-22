@@ -1,6 +1,6 @@
-import{readdirSync as R,readFileSync as F,writeFileSync as W,mkdirSync as M}from'fs'
-let f=R('/input')[0],r=F('/input/'+f,'utf8').split('\n');r.pop()
-let d=(c:string)=>/\d/.test(c)
-let cmp=(a:string,b:string)=>{let i=0,j=0;while(i<a.length&&j<b.length){let x=a[i],y=b[j];if(d(x)&&d(y)){let p=i,q=j;while(i<a.length&&d(a[i]))i++;while(j<b.length&&d(b[j]))j++;let u=a.slice(p,i).replace(/^0+/,'')||'0',v=b.slice(q,j).replace(/^0+/,'')||'0';if(u.length-v.length)return u.length-v.length;if(u<v)return-1;if(u>v)return 1}else{if(x<y)return-1;if(x>y)return 1;i++;j++}}return(a.length-i)-(b.length-j)}
-r.sort((a,b)=>cmp(a.split('\t')[1]??'',b.split('\t')[1]??''))
-M('/output',{recursive:true});W('/output/'+f.replace(/\.in$/,'.out'),r.join('\n')+'\n')
+import{readdirSync as L,readFileSync as S,writeFileSync as O,mkdirSync as K}from'fs'
+let n=L('/input')[0],rows=S('/input/'+n,'utf8').split('\n');rows.pop()
+let dig=(c:string)=>/\d/.test(c)
+let nat=(x:string,y:string)=>{let a=0,b=0;while(a<x.length&&b<y.length){if(dig(x[a])&&dig(y[b])){let p=a,q=b;while(a<x.length&&dig(x[a]))a++;while(b<y.length&&dig(y[b]))b++;let u=x.slice(p,a).replace(/^0+/,'')||'0',v=y.slice(q,b).replace(/^0+/,'')||'0';if(u.length!=v.length)return u.length-v.length;if(u!=v)return u<v?-1:1}else{if(x[a]!=y[b])return x[a]<y[b]?-1:1;a++;b++}}return x.length-a-(y.length-b)}
+rows.sort((x,y)=>nat(x.split('\t')[1]??'',y.split('\t')[1]??''))
+K('/output',{recursive:true});O('/output/'+n.replace(/\.in$/,'.out'),rows.join('\n')+'\n')
